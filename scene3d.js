@@ -422,6 +422,8 @@ function init() {
     if (gov.settled) return;
     gov.warm += dtMs;
     if (gov.warm < 1500) return; // ignore start-up hitches (shader compile, fonts, images)
+    // below the hero we deliberately run at 30 fps — don't mistake that for slowness
+    if (state.camY <= -14) { gov.acc = 0; gov.frames = 0; return; }
     gov.acc += dtMs;
     gov.frames++;
     if (gov.acc < 1000) return;
@@ -436,7 +438,11 @@ function init() {
         else if (pixelRatio > minDPR + 0.01) {
           pixelRatio = Math.max(minDPR, +(pixelRatio - 0.25).toFixed(2));
           applySize();
-        } else gov.settled = true;
+        } else {
+          // still slow at the lowest resolution — freeze the scene as a still backdrop
+          gov.settled = true;
+          goStatic();
+        }
       }
     } else {
       gov.slowStreak = 0;
@@ -477,7 +483,7 @@ function init() {
       lastH = h;
       applySize();
       measure();
-      if (reduceMotion) requestRender();
+      if (reduceMotion || staticMode) requestRender(); // resizing clears the canvas
     }, 150);
   });
 
@@ -490,18 +496,40 @@ function init() {
   // frame-rate independent smoothing: same feel at 30, 60 or 120 Hz
   const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
-  // 120/144 Hz screens were rendering the whole scene 2-2.4x more often than needed
-  const MIN_FRAME_MS = 1000 / 61;
+  // 120/144 Hz screens were rendering the whole scene 2-2.4x more often than needed.
+  // Below the hero only slow drifting shapes/particles remain, so 30 fps is plenty there
+  // and frees the GPU for smooth page scrolling.
+  const HERO_FRAME_MS = 1000 / 61;
+  const BODY_FRAME_MS = 1000 / 31;
   let lastFrameAt = 0;
+
+  // Static mode: one still frame, then no more GPU work at all.
+  // Used on software-rendered WebGL (no GPU / hardware acceleration off) and on devices
+  // that stay slow even at the lowest resolution.
+  let staticMode = false;
+  function goStatic() {
+    staticMode = true;
+  }
+  try {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpuName = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName)) goStatic();
+  } catch (e) { /* ignore */ }
 
   function loop(now) {
     if (!running) return;
     rafId = requestAnimationFrame(loop);
+    const minMs = state.camY > -14 ? HERO_FRAME_MS : BODY_FRAME_MS;
     const elapsed = now - lastFrameAt;
-    if (elapsed < MIN_FRAME_MS) return;
+    if (elapsed < minMs) return;
     // carry the remainder so 144 Hz averages a true 60 fps instead of 48
-    lastFrameAt = elapsed > 100 ? now : now - (elapsed % MIN_FRAME_MS);
+    lastFrameAt = elapsed > 100 ? now : now - (elapsed % minMs);
     frame();
+    if (staticMode) {
+      running = false;
+      cancelAnimationFrame(rafId);
+    }
   }
 
   function frame() {
