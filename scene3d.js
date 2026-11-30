@@ -13,6 +13,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 // weak laptops / tablets get the same light scene as phones
+// bloom (post-processing) was the single most expensive part — off everywhere; the halo sprite fakes the glow
+const useBloom = false;
 const lowPower = isMobile || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
 const isHome = !!document.querySelector('.hero');
 
@@ -98,7 +100,7 @@ function init() {
     renderer = new THREE.WebGLRenderer({
       canvas,
       // with bloom the scene renders into an offscreen target, so canvas MSAA is pure waste
-      antialias: lowPower,
+      antialias: !useBloom,
       alpha: false,
       stencil: false,
       powerPreference: 'high-performance'
@@ -116,7 +118,7 @@ function init() {
   /* ---------- Resolution: sharp, but adaptive ----------
      Start crisp, then the governor below lowers it only if the device can't keep up. */
   const deviceDPR = window.devicePixelRatio || 1;
-  const maxDPR = Math.min(deviceDPR, isMobile ? 1.5 : lowPower ? 1 : 1.25);
+  const maxDPR = Math.min(deviceDPR, isMobile ? 1.25 : 1);
   const minDPR = Math.min(deviceDPR, isMobile ? 0.85 : 0.75);
   let pixelRatio = maxDPR;
 
@@ -211,7 +213,7 @@ function init() {
       }`
   });
   // was detail 48 (~140k vertices, each running two noise calls) — 24 looks the same at a fraction of the cost
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, isMobile ? 14 : lowPower ? 18 : 24), coreMat);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, isMobile ? 12 : lowPower ? 16 : 20), coreMat);
   heroGroup.add(core);
 
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -220,7 +222,7 @@ function init() {
     transparent: true,
     depthWrite: false,
     // a bit brighter where there is no bloom pass, so the glow still reads
-    opacity: (isHome ? 0.3 : 0.22) * (lowPower ? 1.35 : 1)
+    opacity: (isHome ? 0.3 : 0.22) * (useBloom ? 1 : 1.35)
   }));
   halo.scale.set(10, 10, 1);
   halo.position.z = -1.5;
@@ -287,7 +289,7 @@ function init() {
     new THREE.MeshStandardMaterial({ color: 0xffb27a, metalness: 0.75, roughness: 0.2 })
   ];
   const shapes = [];
-  const shapeCount = isMobile ? 6 : lowPower ? 10 : 14;
+  const shapeCount = isMobile ? 5 : lowPower ? 8 : 10;
   for (let i = 0; i < shapeCount; i++) {
     const mesh = new THREE.Mesh(geos[i % geos.length], mats[(i * 7 + 3) % mats.length]);
     const side = i % 2 ? 1 : -1;
@@ -309,7 +311,7 @@ function init() {
 
   /* ---------- Particle field ---------- */
   const P_SPAN = 60;
-  const count = isMobile ? 500 : lowPower ? 1200 : 2200;
+  const count = isMobile ? 400 : lowPower ? 800 : 1300;
   const pos = new Float32Array(count * 3);
   const scales = new Float32Array(count);
   const seeds = new Float32Array(count);
@@ -379,7 +381,7 @@ function init() {
     // bloom is blurry by nature — computing it at half size is ~4x cheaper and looks identical
     if (bloomPass) bloomPass.setSize(Math.round(viewW() * pixelRatio * 0.5), Math.round(viewH() * pixelRatio * 0.5));
   }
-  if (!lowPower) {
+  if (useBloom && !lowPower) {
     composer = new EffectComposer(renderer);
     composer.setPixelRatio(pixelRatio);
     composer.setSize(viewW(), viewH());
