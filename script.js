@@ -3,7 +3,8 @@
    ============================================================ */
 document.getElementById('year').textContent = new Date().getFullYear();
 
-const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const isLite = document.documentElement.classList.contains('lite');
+const finePointer = !isLite && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Scroll progress bar ---------- */
@@ -15,7 +16,7 @@ document.body.appendChild(progressBar);
 /* ---------- Nav scroll state + hero depth + progress (rAF-throttled) ---------- */
 const nav = document.getElementById('nav');
 // the hero "tip back" effect is desktop-only; phones keep the hero still
-const heroInner = finePointer ? document.querySelector('.hero-inner, .page-hero-inner') : null;
+const heroInner = null; // hero tip-back effect removed for performance
 let scrollTicking = false;
 function onScrollFrame() {
   const y = window.scrollY;
@@ -130,7 +131,7 @@ if (finePointer) {
 }
 
 /* ---------- Cursor light ---------- */
-if (finePointer && !reduceMotion) {
+if (false) {
   const glow = document.createElement('div');
   glow.className = 'cursor-glow';
   glow.setAttribute('aria-hidden', 'true');

@@ -67,8 +67,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<script id="liteCheck">(function(){var n=navigator,m=window.matchMedia;if((n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4||m('(pointer:coarse)').matches||m('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('lite');})();</script>
 </head>
 <body>
 
@@ -91,23 +92,61 @@
 </header>
 
 <!-- ================= HERO ================= -->
-<section class="hero" id="top">
-  <div class="hero-bubble bubble-left" data-parallax="0.4" aria-hidden="true"></div>
-  <div class="hero-bubble bubble-right" data-parallax="0.6" aria-hidden="true"></div>
+<section class="hero hero-v2" id="top">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
   <div class="hero-glow" aria-hidden="true"></div>
 
-  <div class="hero-inner">
-    <p class="eyebrow reveal">The only reason your competitor looks bigger than you?</p>
-    <h1 class="reveal hero-h1">They market in a<br><span class="text-flame">better way.</span></h1>
-    <p class="hero-sub reveal">A complete growth partner that helps you grow, scale and dominate online — branding, websites, ads, SEO and social, all built and run under one roof.</p>
-    <div class="hero-ctas reveal">
-      <a href="#audit" class="btn btn-primary open-audit-form">Book Free Audit</a>
-      <a href="https://wa.me/917439731993?text=Hi%2C%20I%20want%20to%20schedule%20a%20meet%20with%20Kivokora." target="_blank" rel="noopener" class="btn btn-ghost">Schedule a Meet</a>
+  <div class="hero-v2-inner">
+    <div class="hero-copy">
+      <p class="hero-pill reveal"><span class="hero-pill-dot"></span> Marketing · Websites · AI Automation</p>
+      <p class="eyebrow reveal">The only reason your competitor looks bigger than you?</p>
+      <h1 class="reveal hero-h1">They market in a<br><span class="text-flame">better way.</span></h1>
+      <p class="hero-sub reveal">A complete growth partner that helps you grow, scale and dominate online — branding, websites, ads, SEO, social and AI automation, all built and run under one roof.</p>
+      <div class="hero-ctas reveal">
+        <a href="#audit" class="btn btn-primary open-audit-form">Book Free Audit</a>
+        <a href="packages.html" class="btn btn-ghost">See Packages <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <p class="hero-micro reveal">No sales pitch &nbsp;&bull;&nbsp; Actionable roadmap &nbsp;&bull;&nbsp; Completely free</p>
+      <div class="hero-trust reveal">
+        <span>We grow brands on</span>
+        <i class="fa-brands fa-meta" title="Meta"></i>
+        <i class="fa-brands fa-instagram" title="Instagram"></i>
+        <i class="fa-brands fa-google" title="Google"></i>
+        <i class="fa-brands fa-shopify" title="Shopify"></i>
+        <i class="fa-brands fa-whatsapp" title="WhatsApp"></i>
+      </div>
     </div>
-    <p class="hero-micro reveal">No sales pitch &nbsp;&bull;&nbsp; Actionable roadmap &nbsp;&bull;&nbsp; Completely free</p>
-  </div>
 
-  <div class="scroll-cue reveal"><span></span>Scroll</div>
+    <div class="hero-visual reveal" aria-hidden="true">
+      <div class="dash">
+        <div class="dash-top">
+          <span class="dash-dots"><i></i><i></i><i></i></span>
+          <span class="dash-title">Growth Dashboard</span>
+          <span class="dash-live">Live</span>
+        </div>
+        <div class="dash-stats">
+          <div><small>Avg. ROAS</small><strong>4.8x</strong><em>+38%</em></div>
+          <div><small>Reach</small><strong>3.6x</strong><em>+52%</em></div>
+          <div><small>Revenue</small><strong>+40%</strong><em>this qtr</em></div>
+        </div>
+        <div class="dash-chart">
+          <span style="--h:28%"></span><span style="--h:36%"></span><span style="--h:32%"></span><span style="--h:48%"></span>
+          <span style="--h:44%"></span><span style="--h:60%"></span><span style="--h:56%"></span><span style="--h:72%"></span>
+          <span style="--h:68%"></span><span style="--h:84%"></span><span style="--h:80%"></span><span class="dash-bar-hot" style="--h:96%"></span>
+        </div>
+        <div class="dash-foot"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
+      </div>
+
+      <div class="float-card float-a">
+        <span class="float-icon wa"><i class="fa-brands fa-whatsapp"></i></span>
+        <div><strong>New lead captured</strong><small>Auto-replied in 3 sec · AI bot</small></div>
+      </div>
+      <div class="float-card float-b">
+        <span class="float-icon"><i class="fa-solid fa-robot"></i></span>
+        <div><strong>CRM updated</strong><small>Follow-up scheduled</small></div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ================= USP ================= -->
@@ -552,8 +591,6 @@
   </div>
 </div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="scene3d.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>

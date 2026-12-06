@@ -1259,3 +1259,125 @@ body::after{display:none;}
 }
 a.ai-card{display:block;color:inherit;}
 a.ai-card .ai-price{margin-top:4px;}
+
+/* ============================================================
+   v6 — LIGHTWEIGHT EDITION
+   The WebGL 3D background is removed. Everything below is plain
+   CSS that paints once — smooth on low-end phones and laptops.
+   ============================================================ */
+/* simple, cheap text styling (stacked shadows/filters repaint a lot) */
+h1,h2{text-shadow:0 2px 0 rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.45);}
+.text-flame{filter:none;background:linear-gradient(110deg,#ffb27a 0%,#ff7a3d 30%,#ff5b1f 60%,#d84400 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;}
+.hero-h1 .text-flame,.page-hero-inner h1 .text-flame{filter:none;}
+.hero-inner,.page-hero-inner{transform:none !important;opacity:1 !important;will-change:auto !important;}
+.cursor-glow{display:none !important;}
+
+/* subpage heroes: soft static grid + glow instead of the 3D scene */
+.page-hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 30%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 50% 30%,#000 20%,transparent 75%);
+}
+
+/* ---------- New homepage hero ---------- */
+.hero-v2{min-height:auto;padding:140px 5vw 90px;text-align:left;display:block;}
+.hero-grid-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 75% 65% at 60% 35%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 75% 65% at 60% 35%,#000 25%,transparent 75%);
+}
+.hero-v2 .hero-glow{background:radial-gradient(ellipse 45% 50% at 75% 40%,rgba(255,91,31,.22),transparent 65%),radial-gradient(ellipse 40% 40% at 10% 10%,rgba(255,91,31,.10),transparent 60%);}
+.hero-v2-inner{position:relative;z-index:2;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;}
+.hero-v2 .hero-h1{font-size:clamp(42px,6vw,80px);line-height:1;margin-bottom:22px;text-shadow:0 3px 0 rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.5);}
+.hero-v2 .hero-sub{margin:0 0 30px;max-width:540px;}
+.hero-v2 .hero-ctas{justify-content:flex-start;}
+.hero-v2 .eyebrow{margin-bottom:16px;}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;padding:8px 16px;border-radius:100px;
+  font-size:12.5px;font-weight:600;color:var(--cream);background:rgba(255,91,31,.1);border:1px solid var(--line-strong);
+}
+.hero-pill-dot{width:8px;height:8px;border-radius:50%;background:var(--flame-500);box-shadow:0 0 0 4px rgba(255,91,31,.2);}
+.hero-trust{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid var(--line);color:var(--ink-faint);font-size:12.5px;}
+.hero-trust i{font-size:20px;color:rgba(255,249,242,.55);}
+
+/* dashboard mockup (pure CSS) */
+.hero-visual{position:relative;padding:30px 10px;}
+.dash{
+  position:relative;border-radius:24px;padding:20px 22px 16px;
+  background:linear-gradient(160deg,#1d1612,#0f0b09);border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 30px 80px -40px rgba(255,91,31,.45),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.dash-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.dash-dots{display:flex;gap:6px;}
+.dash-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14);}
+.dash-dots i:first-child{background:#ff5b1f;}
+.dash-title{font-size:13px;font-weight:600;color:#fff;flex:1;}
+.dash-live{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#4ade80;background:rgba(74,222,128,.1);padding:4px 10px;border-radius:100px;}
+.dash-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.dash-stats div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;}
+.dash-stats small{display:block;font-size:11px;color:var(--ink-faint);margin-bottom:4px;}
+.dash-stats strong{display:block;font-family:var(--font-display);font-weight:400;font-size:26px;color:#fff;line-height:1.1;}
+.dash-stats em{font-style:normal;font-size:11px;color:#4ade80;}
+.dash-chart{height:150px;display:flex;align-items:flex-end;gap:7px;padding:10px 4px 0;border-bottom:1px solid rgba(255,255,255,.08);
+  background:repeating-linear-gradient(to top,transparent 0 36px,rgba(255,255,255,.04) 36px 37px);}
+.dash-chart span{flex:1;height:var(--h);border-radius:6px 6px 2px 2px;background:linear-gradient(to top,rgba(255,91,31,.25),rgba(255,122,61,.75));transform-origin:bottom;animation:barUp 1.1s var(--ease) both;}
+.dash-chart .dash-bar-hot{background:linear-gradient(to top,#c93e00,#ffb27a);box-shadow:0 0 24px rgba(255,91,31,.6);}
+@keyframes barUp{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+.dash-foot{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-faint);padding-top:8px;font-family:var(--font-mono);}
+
+.float-card{
+  position:absolute;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;
+  background:linear-gradient(160deg,#2a1f1a,#16110e);border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 24px 50px -20px rgba(0,0,0,.9);white-space:nowrap;
+}
+.float-card strong{display:block;font-size:13px;color:#fff;}
+.float-card small{font-size:11.5px;color:var(--ink-faint);}
+.float-icon{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;background:var(--flame-gloss,#ff5b1f);flex:none;}
+.float-icon.wa{background:#25D366;}
+.float-a{top:-4px;right:-14px;}
+.float-b{bottom:0;left:-26px;}
+
+@media (max-width:980px){
+  .hero-v2{padding:120px 5vw 70px;text-align:center;}
+  .hero-v2-inner{grid-template-columns:1fr;gap:40px;}
+  .hero-v2 .hero-sub{margin:0 auto 30px;}
+  .hero-v2 .hero-ctas,.hero-trust{justify-content:center;}
+  .hero-visual{max-width:560px;margin:0 auto;width:100%;}
+}
+@media (max-width:560px){
+  .hero-v2 .hero-h1{font-size:clamp(38px,11vw,52px);}
+  .dash{padding:16px 14px 12px;}
+  .dash-stats{gap:6px;}
+  .dash-stats div{padding:9px 8px;}
+  .dash-stats strong{font-size:20px;}
+  .dash-chart{height:110px;gap:4px;}
+  .float-a{right:-4px;top:-8px;}
+  .float-b{left:-4px;bottom:-6px;}
+  .float-card{padding:9px 12px;}
+  .float-card strong{font-size:12px;}
+  .float-card small{font-size:10.5px;}
+  .float-icon{width:30px;height:30px;font-size:14px;}
+  .hero-trust{gap:14px;}
+}
+
+/* ============================================================
+   LITE MODE — low-end phones/laptops (class set in <head>)
+   Every looping animation, 3D tilt and heavy shadow is switched off.
+   ============================================================ */
+.lite *,.lite *::before,.lite *::after{animation:none !important;}
+.lite .reveal,.lite section.reveal:not(.is-visible){transform:none !important;transition:opacity .45s ease-out !important;}
+.lite .tilt-card,.lite .usp-card,.lite .service-card{transform-style:flat !important;will-change:auto !important;}
+.lite .usp-card>*,.lite .service-card>*{transform:none !important;}
+.lite .fan-card{transform:rotate(var(--r)) !important;}
+.lite .tag-card{rotate:none !important;}
+.lite .orbit-mini{transform:none;}
+.lite .orbit-mini i:nth-child(n){transform:none;}
+.lite .btn-primary::after{display:none;}
+.lite .nav.scrolled .nav-inner{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(14,10,8,.96);}
+.lite .usp-icon::after,.lite .service-icon::after{filter:none;}
+.lite .result-card::before{filter:none;opacity:.1;}
+.lite .dash,.lite .float-card,.lite .pkg-card,.lite .ai-card{box-shadow:0 20px 40px -20px rgba(0,0,0,.8);}
+/* hero shows instantly — no waiting for fade-ins on first load */
+.hero-v2 .reveal,.page-hero .reveal{opacity:1 !important;transform:none !important;transition:none !important;}
