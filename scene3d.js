@@ -103,7 +103,7 @@ function init() {
       antialias: !useBloom,
       alpha: false,
       stencil: false,
-      powerPreference: 'high-performance'
+      powerPreference: lowPower ? 'low-power' : 'high-performance'
     });
   } catch (e) {
     canvas.remove();
@@ -118,8 +118,9 @@ function init() {
   /* ---------- Resolution: sharp, but adaptive ----------
      Start crisp, then the governor below lowers it only if the device can't keep up. */
   const deviceDPR = window.devicePixelRatio || 1;
-  const maxDPR = Math.min(deviceDPR, isMobile ? 1.25 : 1);
-  const minDPR = Math.min(deviceDPR, isMobile ? 0.85 : 0.75);
+  const bigScreen = window.innerWidth * window.innerHeight > 2200000;
+  const maxDPR = Math.min(deviceDPR, isMobile ? 1.1 : bigScreen ? 0.8 : 1);
+  const minDPR = Math.min(deviceDPR, isMobile ? 0.75 : 0.6);
   let pixelRatio = maxDPR;
 
   renderer.setPixelRatio(pixelRatio);
@@ -213,7 +214,7 @@ function init() {
       }`
   });
   // was detail 48 (~140k vertices, each running two noise calls) — 24 looks the same at a fraction of the cost
-  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, isMobile ? 12 : lowPower ? 16 : 20), coreMat);
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, isMobile ? 10 : lowPower ? 14 : 18), coreMat);
   heroGroup.add(core);
 
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -274,7 +275,7 @@ function init() {
   const SHAPE_SPAN = 36;
   const geos = [
     new THREE.OctahedronGeometry(0.5, 0),
-    new THREE.TorusKnotGeometry(0.34, 0.11, 96, 12),
+    new THREE.TorusKnotGeometry(0.34, 0.11, 64, 10),
     new THREE.IcosahedronGeometry(0.46, 0),
     new THREE.TorusGeometry(0.4, 0.14, 16, 48),
     new THREE.DodecahedronGeometry(0.42, 0),
@@ -289,7 +290,7 @@ function init() {
     new THREE.MeshStandardMaterial({ color: 0xffb27a, metalness: 0.75, roughness: 0.2 })
   ];
   const shapes = [];
-  const shapeCount = isMobile ? 5 : lowPower ? 8 : 10;
+  const shapeCount = isMobile ? 4 : lowPower ? 6 : 9;
   for (let i = 0; i < shapeCount; i++) {
     const mesh = new THREE.Mesh(geos[i % geos.length], mats[(i * 7 + 3) % mats.length]);
     const side = i % 2 ? 1 : -1;
@@ -311,7 +312,7 @@ function init() {
 
   /* ---------- Particle field ---------- */
   const P_SPAN = 60;
-  const count = isMobile ? 400 : lowPower ? 800 : 1300;
+  const count = isMobile ? 300 : lowPower ? 600 : 900;
   const pos = new Float32Array(count * 3);
   const scales = new Float32Array(count);
   const seeds = new Float32Array(count);
@@ -507,6 +508,15 @@ function init() {
   // Used on software-rendered WebGL (no GPU / hardware acceleration off) and on devices
   // that stay slow even at the lowest resolution.
   let staticMode = false;
+  let lastInputAt = performance.now();
+  const markInput = () => { lastInputAt = performance.now(); };
+  window.addEventListener('scroll', markInput, { passive: true });
+  window.addEventListener('pointermove', markInput, { passive: true });
+  function isIdle(now) {
+    const target = -state.scrollY * worldPerPx;
+    const settling = Math.abs(target - state.camY) > 0.002 || Math.abs(state.mx - state.cmx) + Math.abs(state.my - state.cmy) > 0.002;
+    return !settling && now - lastInputAt > 600;
+  }
   function goStatic() {
     staticMode = true;
   }
@@ -523,6 +533,10 @@ function init() {
     const minMs = state.camY > -14 ? HERO_FRAME_MS : BODY_FRAME_MS;
     const elapsed = now - lastFrameAt;
     if (elapsed < minMs) return;
+    // Below the hero, only render while something is actually moving (scroll / mouse).
+    // When the page is still, the GPU goes fully idle — this is what kills the lag
+    // while reading or interacting with cards further down the page.
+    if (state.camY <= -14 && isIdle(now)) return;
     // carry the remainder so 144 Hz averages a true 60 fps instead of 48
     lastFrameAt = elapsed > 100 ? now : now - (elapsed % minMs);
     frame();

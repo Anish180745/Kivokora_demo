@@ -36,6 +36,14 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 onScrollFrame();
 
+/* ---------- Pause looping CSS animations in sections that are off-screen ---------- */
+if ('IntersectionObserver' in window) {
+  const offIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => e.target.classList.toggle('is-offscreen', !e.isIntersecting));
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('section, .footer').forEach(sec => offIO.observe(sec));
+}
+
 /* ---------- Mobile nav burger ---------- */
 const burger = document.getElementById('navBurger');
 burger.addEventListener('click', () => {
@@ -244,13 +252,18 @@ const QUICK_REPLIES = [
   { label: 'What services do you offer?', key: 'services' },
   { label: 'How does the process work?', key: 'process' },
   { label: 'What does it cost?', key: 'pricing' },
+  { label: 'Do you build AI automations?', key: 'ai' },
   { label: 'Book a free audit', key: 'book' }
 ];
 
 const KB = [
   {
-    keys: ['service', 'offer', 'what do you do', 'brand', 'website', 'seo', 'ads', 'social', 'automation', 'marketplace'],
-    reply: "Kivokora runs your entire digital business under one roof: Performance Marketing, Social Media, Content Marketing, Brand & Design, Search & SEO, and Automation & CRM. One team handles all of it, so nothing gets lost between vendors."
+    keys: ['ai automation', ' ai ', 'ai?', 'automation', 'crm', 'attendance', 'menu', 'auto reply', 'auto-reply', 'chatbot', 'whatsapp bot'],
+    reply: "Yes — we build AI automations: custom CRMs, attendance management systems, digital menu & ordering systems, WhatsApp/Instagram auto-reply bots, AI chatbots, lead-capture & follow-up workflows and booking systems. Each one is quoted after a short review of your process. Check the AI Automation section on our Packages page, or book a free audit."
+  },
+  {
+    keys: ['service', 'offer', 'what do you do', 'brand', 'website', 'seo', 'ads', 'social', 'marketplace'],
+    reply: "Kivokora runs your entire digital business under one roof: Performance Marketing, Social Media, Content Marketing, Brand & Design, Websites, Search & SEO, and AI Automation & CRM. One team handles all of it, so nothing gets lost between vendors."
   },
   {
     keys: ['process', 'how does it work', 'steps', 'work with you', 'onboarding'],
@@ -258,7 +271,7 @@ const KB = [
   },
   {
     keys: ['price', 'pricing', 'cost', 'how much', 'budget', 'fee'],
-    reply: "Pricing depends on which services your business needs right now. The best next step is a free Growth Audit, where we scope this out for your business specifically and give you real numbers."
+    reply: "Here's a quick look: Social Media from ₹9,999/month, Performance Marketing from ₹8,000/month (ad spend extra), Websites from ₹18,000 one-time, and Combo Growth Bundles from ₹25,000. AI automations are quoted after a quick review. See every plan on our Packages page (packages.html) — or book a free audit for a tailored quote."
   },
   {
     keys: ['book', 'audit', 'call', 'meeting', 'talk to', 'contact', 'strategy session', 'consult', 'schedule'],
