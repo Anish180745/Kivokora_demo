@@ -682,3 +682,31 @@ auditForm.addEventListener('submit', async (e) => {
     show(1);
   });
 })();
+
+/* ============================================================
+   ANALYTICS EVENTS (Google Analytics 4)
+   Every WhatsApp / call / email click and form send shows up in
+   GA4 → Reports → Engagement → Events.
+   ============================================================ */
+(function () {
+  const track = (name, params) => { if (typeof gtag === 'function') gtag('event', name, params || {}); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a, button');
+    if (!a) return;
+    const href = a.getAttribute('href') || '';
+    const label = (a.textContent || '').trim().slice(0, 60);
+    if (href.includes('wa.me')) track('whatsapp_click', { link_text: label, page: location.pathname });
+    else if (href.startsWith('tel:')) track('phone_click', { page: location.pathname });
+    else if (href.startsWith('mailto:')) track('email_click', { page: location.pathname });
+    else if (a.classList.contains('open-audit-form')) track('audit_form_open', { link_text: label, page: location.pathname });
+    else if (a.classList.contains('if-launcher')) track('instant_form_open', { method: 'launcher' });
+    else if (a.id === 'chatToggle') track('chatbot_open', { page: location.pathname });
+  }, { capture: true });
+
+  const pop = document.getElementById('instantPopup');
+  if (pop) new MutationObserver(() => { if (pop.classList.contains('open')) track('instant_form_view', { page: location.pathname }); })
+    .observe(pop, { attributes: true, attributeFilter: ['class'] });
+
+  const audit = document.getElementById('auditForm');
+  if (audit) audit.addEventListener('submit', () => track('generate_lead', { method: 'audit_form' }));
+})();
