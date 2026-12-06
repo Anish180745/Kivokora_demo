@@ -461,6 +461,117 @@ auditForm.addEventListener('submit', async (e) => {
    Kivokora, and also emails a copy via Formspree as a backup.
    ============================================================ */
 (function () {
+  /* ---------- build the popup (same on every page) ---------- */
+  const popup = document.createElement('div');
+  popup.className = 'if-pop';
+  popup.id = 'instantPopup';
+  popup.setAttribute('role', 'dialog');
+  popup.setAttribute('aria-modal', 'true');
+  popup.setAttribute('aria-label', 'Quick enquiry on WhatsApp');
+  popup.innerHTML = `
+  <div class="if-pop-box">
+    <button type="button" class="if-pop-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <div class="if-pop-intro">
+      <span class="if-pop-tag"><i class="fa-solid fa-bolt"></i> Instant enquiry · 30 sec</span>
+      <h3>Get your growth plan <span class="text-flame">on WhatsApp</span></h3>
+    </div>
+    <div class="if-card">
+          <div class="if-head">
+            <div class="if-avatar"><img src="favicon-32x32.png" alt="" width="22" height="22"></div>
+            <div class="if-head-text"><strong>Kivokora Team</strong><span><i class="if-online"></i>Online · replies on WhatsApp</span></div>
+            <span class="if-count"><b class="if-step-num">1</b>/3</span>
+          </div>
+          <div class="if-progress"><span class="if-bar"></span></div>
+    
+          <form class="if-form" novalidate>
+            <div class="if-step is-active" data-step="1">
+              <h3>What do you need help with?</h3>
+              <p class="if-hint">Pick one or more</p>
+              <div class="if-chips"><label class="if-chip"><input type="checkbox" name="need" value="Social Media"><span><i class="fa-solid fa-hashtag"></i>Social Media</span></label><label class="if-chip"><input type="checkbox" name="need" value="Performance Ads"><span><i class="fa-solid fa-bullseye"></i>Performance Ads</span></label><label class="if-chip"><input type="checkbox" name="need" value="Website"><span><i class="fa-solid fa-laptop-code"></i>Website</span></label><label class="if-chip"><input type="checkbox" name="need" value="Combo Bundle"><span><i class="fa-solid fa-layer-group"></i>Combo Bundle</span></label><label class="if-chip"><input type="checkbox" name="need" value="AI Automation"><span><i class="fa-solid fa-robot"></i>AI Automation</span></label><label class="if-chip"><input type="checkbox" name="need" value="Branding & Design"><span><i class="fa-solid fa-palette"></i>Branding & Design</span></label><label class="if-chip"><input type="checkbox" name="need" value="SEO"><span><i class="fa-solid fa-magnifying-glass"></i>SEO</span></label><label class="if-chip"><input type="checkbox" name="need" value="Not sure yet"><span><i class="fa-solid fa-circle-question"></i>Not sure yet</span></label></div>
+              <p class="if-error" data-for="1">Please pick at least one option.</p>
+            </div>
+    
+            <div class="if-step" data-step="2">
+              <h3>What's your monthly budget?</h3>
+              <div class="if-chips if-chips-col"><label class="if-chip"><input type="radio" name="budget" value="Under ₹10,000"><span><i class="fa-solid fa-seedling"></i>Under ₹10,000</span></label><label class="if-chip"><input type="radio" name="budget" value="₹10,000 – ₹25,000"><span><i class="fa-solid fa-chart-line"></i>₹10,000 – ₹25,000</span></label><label class="if-chip"><input type="radio" name="budget" value="₹25,000 – ₹50,000"><span><i class="fa-solid fa-rocket"></i>₹25,000 – ₹50,000</span></label><label class="if-chip"><input type="radio" name="budget" value="₹50,000+"><span><i class="fa-solid fa-crown"></i>₹50,000+</span></label><label class="if-chip"><input type="radio" name="budget" value="Not decided"><span><i class="fa-solid fa-circle-question"></i>Not decided</span></label></div>
+              <h3 class="if-sub">When do you want to start?</h3>
+              <div class="if-chips"><label class="if-chip"><input type="radio" name="start" value="This week"><span><i class="fa-solid fa-bolt"></i>This week</span></label><label class="if-chip"><input type="radio" name="start" value="This month"><span><i class="fa-solid fa-calendar-days"></i>This month</span></label><label class="if-chip"><input type="radio" name="start" value="Just exploring"><span><i class="fa-solid fa-compass"></i>Just exploring</span></label></div>
+              <p class="if-error" data-for="2">Please choose a budget and a start time.</p>
+            </div>
+    
+            <div class="if-step" data-step="3">
+              <h3>Where should we reply?</h3>
+              <div class="if-field"><input type="text" name="name" placeholder=" " autocomplete="name" required><label>Your name *</label></div>
+              <div class="if-field if-phone"><span class="if-cc">+91</span><input type="tel" name="phone" placeholder=" " inputmode="numeric" maxlength="10" autocomplete="tel-national" required><label>WhatsApp number *</label></div>
+              <div class="if-row">
+                <div class="if-field"><input type="text" name="business" placeholder=" " autocomplete="organization"><label>Business name</label></div>
+                <div class="if-field"><input type="text" name="city" placeholder=" " autocomplete="address-level2"><label>City</label></div>
+              </div>
+              <div class="if-field"><textarea name="message" rows="2" placeholder=" "></textarea><label>Anything else? (optional)</label></div>
+              <p class="if-error" data-for="3">Please enter your name and a valid 10-digit WhatsApp number.</p>
+            </div>
+    
+            <div class="if-step if-done" data-step="4">
+              <div class="if-done-icon"><i class="fa-solid fa-check"></i></div>
+              <h3>You're all set, <span class="if-done-name">there</span>!</h3>
+              <p>WhatsApp has opened with your enquiry ready — just tap <strong>Send</strong>. We've also received your details and will reply shortly.</p>
+              <a class="btn btn-primary if-wa-again" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Open WhatsApp again</a>
+              <button type="button" class="if-restart">Send another enquiry</button>
+            </div>
+    
+            <div class="if-nav">
+              <button type="button" class="if-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
+              <button type="button" class="btn btn-primary if-next">Continue <i class="fa-solid fa-arrow-right"></i></button>
+              <button type="submit" class="btn if-submit"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</button>
+            </div>
+          </form>
+  </div>`;
+  document.body.appendChild(popup);
+
+  const launcher = document.createElement('button');
+  launcher.type = 'button';
+  launcher.className = 'if-launcher';
+  launcher.innerHTML = '<i class="fa-brands fa-whatsapp"></i><span>Quick Enquiry</span>';
+  document.body.appendChild(launcher);
+
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v, persist) { try { (persist ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} }
+  };
+  let lastFocus = null;
+  function openPop() {
+    if (popup.classList.contains('open')) return;
+    lastFocus = document.activeElement;
+    popup.classList.add('open');
+    launcher.classList.remove('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => popup.querySelector('.if-pop-close').focus({ preventScroll: true }), 50);
+  }
+  function closePop() {
+    popup.classList.remove('open');
+    document.body.style.overflow = '';
+    store.set('kv_if_seen', '1');
+    launcher.classList.add('show');
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  popup.querySelector('.if-pop-close').addEventListener('click', closePop);
+  popup.addEventListener('click', (e) => { if (e.target === popup) closePop(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && popup.classList.contains('open')) closePop(); });
+  launcher.addEventListener('click', openPop);
+  document.querySelectorAll('.open-instant-form').forEach(b => b.addEventListener('click', (e) => { e.preventDefault(); openPop(); }));
+
+  // auto-open a few seconds after the page loads — once per visit, never after a lead was sent
+  if (store.get('kv_if_done') || store.get('kv_if_seen')) {
+    launcher.classList.add('show');
+  } else {
+    setTimeout(() => {
+      const busy = document.querySelector('.audit-modal-overlay.open, .chatbot.open');
+      if (busy) { launcher.classList.add('show'); return; }
+      openPop();
+    }, 4000);
+  }
+  window.__kvInstantDone = () => store.set('kv_if_done', '1', true);
+
   const WA_NUMBER = '917439731993';
   const FORM_ENDPOINT = 'https://formspree.io/f/xzdneqeg';
 
@@ -564,6 +675,7 @@ auditForm.addEventListener('submit', async (e) => {
       if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'instant_whatsapp_form' });
 
       card.querySelector('.if-done-name').textContent = name.split(' ')[0];
+      if (window.__kvInstantDone) window.__kvInstantDone();
       show(4);
     });
 
