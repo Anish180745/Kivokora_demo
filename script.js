@@ -454,3 +454,119 @@ auditForm.addEventListener('submit', async (e) => {
     auditFormSubmit.textContent = 'Submit Request';
   }
 });
+
+/* ============================================================
+   INSTANT WHATSAPP FORM
+   3 quick steps → opens WhatsApp with a ready-made message to
+   Kivokora, and also emails a copy via Formspree as a backup.
+   ============================================================ */
+(function () {
+  const WA_NUMBER = '917439731993';
+  const FORM_ENDPOINT = 'https://formspree.io/f/xzdneqeg';
+
+  document.querySelectorAll('.if-card').forEach(card => {
+    const form = card.querySelector('.if-form');
+    const steps = [...form.querySelectorAll('.if-step')];
+    const bar = card.querySelector('.if-bar');
+    const num = card.querySelector('.if-step-num');
+    const back = form.querySelector('.if-back');
+    const next = form.querySelector('.if-next');
+    const waAgain = form.querySelector('.if-wa-again');
+    let current = 1;
+
+    const values = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+    const field = (name) => form.querySelector(`[name="${name}"]`);
+
+    function show(n) {
+      current = n;
+      steps.forEach(s => s.classList.toggle('is-active', +s.dataset.step === n));
+      form.querySelectorAll('.if-error').forEach(e => e.classList.remove('show'));
+      bar.style.width = (n >= 4 ? 100 : n * 33.33) + '%';
+      num.textContent = Math.min(n, 3);
+      back.hidden = n === 1 || n === 4;
+      form.classList.toggle('on-last', n === 3);
+      form.classList.toggle('on-done', n === 4);
+      if (n === 3) setTimeout(() => field('name').focus({ preventScroll: true }), 250);
+    }
+
+    function valid(n) {
+      let ok = true;
+      if (n === 1) ok = values('need').length > 0;
+      if (n === 2) ok = values('budget').length > 0 && values('start').length > 0;
+      if (n === 3) {
+        const phone = field('phone').value.replace(/\D/g, '');
+        const nameOk = field('name').value.trim().length >= 2;
+        const phoneOk = /^[6-9]\d{9}$/.test(phone);
+        field('name').parentElement.classList.toggle('is-bad', !nameOk);
+        field('phone').parentElement.classList.toggle('is-bad', !phoneOk);
+        ok = nameOk && phoneOk;
+      }
+      form.querySelector(`.if-error[data-for="${n}"]`).classList.toggle('show', !ok);
+      return ok;
+    }
+
+    // single-choice questions move on by themselves once both are answered
+    form.addEventListener('change', (e) => {
+      if (current === 2 && e.target.type === 'radio' && values('budget').length && values('start').length) {
+        setTimeout(() => show(3), 220);
+      }
+    });
+    field('phone').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
+
+    next.addEventListener('click', () => { if (valid(current)) show(current + 1); });
+    back.addEventListener('click', () => show(Math.max(1, current - 1)));
+    form.querySelector('.if-restart').addEventListener('click', () => { form.reset(); show(1); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!valid(3)) return;
+      const name = field('name').value.trim();
+      const phone = field('phone').value.replace(/\D/g, '');
+      const business = field('business').value.trim();
+      const city = field('city').value.trim();
+      const note = field('message').value.trim();
+
+      const lines = [
+        'Hi Kivokora! 👋 I filled the instant form on your website.',
+        '',
+        `*Name:* ${name}`,
+        `*WhatsApp:* +91 ${phone}`,
+        business && `*Business:* ${business}`,
+        city && `*City:* ${city}`,
+        `*Looking for:* ${values('need').join(', ')}`,
+        `*Monthly budget:* ${values('budget')[0]}`,
+        `*Want to start:* ${values('start')[0]}`,
+        note && `*Note:* ${note}`
+      ].filter(l => l !== '' && l !== false && l !== undefined);
+      lines.splice(1, 0, '');
+      const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+      // open WhatsApp right away (inside the click, so pop-up blockers allow it)
+      const win = window.open(waUrl, '_blank');
+      if (win) win.opener = null;
+      else window.location.href = waUrl;
+      waAgain.href = waUrl;
+
+      // backup copy to email — fire and forget
+      const data = new FormData();
+      data.append('_subject', `New Instant Form lead — ${name}`);
+      data.append('name', name);
+      data.append('phone', '+91 ' + phone);
+      data.append('business', business || '-');
+      data.append('city', city || '-');
+      data.append('services', values('need').join(', '));
+      data.append('budget', values('budget')[0]);
+      data.append('start', values('start')[0]);
+      data.append('message', note || '-');
+      data.append('source', 'Instant WhatsApp form — ' + location.pathname);
+      fetch(FORM_ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' }, keepalive: true }).catch(() => {});
+
+      if (typeof gtag === 'function') gtag('event', 'generate_lead', { method: 'instant_whatsapp_form' });
+
+      card.querySelector('.if-done-name').textContent = name.split(' ')[0];
+      show(4);
+    });
+
+    show(1);
+  });
+})();
