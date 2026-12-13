@@ -710,3 +710,66 @@ auditForm.addEventListener('submit', async (e) => {
   const audit = document.getElementById('auditForm');
   if (audit) audit.addEventListener('submit', () => track('generate_lead', { method: 'audit_form' }));
 })();
+
+/* ============================================================
+   CLIENT WORK GALLERY — filters + lightbox (work.html)
+   ============================================================ */
+(function () {
+  const grid = document.querySelector('.pf-grid');
+  if (!grid) return;
+  const items = [...grid.querySelectorAll('.pf-item')];
+  const filters = document.querySelectorAll('.pf-filter');
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filters.forEach(b => b.classList.toggle('active', b === btn));
+    items.forEach(it => it.classList.toggle('is-hidden', f !== 'all' && it.dataset.cat !== f));
+  }));
+
+  const lb = document.getElementById('pfLightbox');
+  const img = lb.querySelector('img');
+  const title = lb.querySelector('figcaption strong');
+  const desc = lb.querySelector('figcaption span');
+  let index = 0, lastFocus = null;
+  const visible = () => items.filter(it => !it.classList.contains('is-hidden'));
+
+  function show(i) {
+    const list = visible();
+    index = (i + list.length) % list.length;
+    const it = list[index];
+    img.src = it.dataset.full;
+    img.alt = it.querySelector('img').alt;
+    title.innerHTML = it.dataset.title;
+    desc.innerHTML = it.dataset.desc;
+  }
+  function open(it) {
+    lastFocus = it;
+    show(visible().indexOf(it));
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lb.querySelector('.pf-lb-close').focus({ preventScroll: true });
+    if (typeof gtag === 'function') gtag('event', 'portfolio_view', { item: it.dataset.title });
+  }
+  function close() {
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  items.forEach(it => it.addEventListener('click', () => open(it)));
+  lb.querySelector('.pf-lb-close').addEventListener('click', close);
+  lb.querySelector('.pf-lb-prev').addEventListener('click', () => show(index - 1));
+  lb.querySelector('.pf-lb-next').addEventListener('click', () => show(index + 1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+  });
+  // swipe on phones
+  let sx = 0;
+  lb.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+  });
+})();
